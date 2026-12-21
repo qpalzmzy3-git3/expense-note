@@ -10,44 +10,138 @@
   <title>报销待整理 · 本地记账</title>
   <style>
     :root {
-      --bg: #f2f2f7;
+      --bg: #f4f5f8;
       --card: #ffffff;
-      --text: #1c1c1e;
-      --sub: #8e8e93;
+      --text: #18191c;
+      --sub: #8a8f98;
       --primary: #007aff;
+      --primary-soft: rgba(0, 122, 255, 0.12);
       --danger: #ff3b30;
-      --border: #e5e5ea;
-      --radius: 14px;
+      --border: #e6e8ee;
+      --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 18%, #ffffff 0%, var(--bg) 62%);
       color: var(--text);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
     header {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(242, 242, 247, 0.9);
-      backdrop-filter: blur(12px);
-      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
-      border-bottom: 1px solid var(--border);
+      background: rgba(244, 245, 248, 0.82);
+      backdrop-filter: blur(14px);
+      padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
     .backup-dot {
       font-size: 12px;
-      color: #34c759;
-      background: rgba(52, 199, 89, 0.12);
-      padding: 4px 8px;
+      color: #248a3d;
+      background: rgba(52, 199, 89, 0.14);
+      padding: 4px 9px;
       border-radius: 999px;
     }
-    main { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+    main { padding: 8px 16px 24px; max-width: 600px; margin: 0 auto; }
+
+    /* 首页中心大按钮 + 缓慢转动光环 */
+    .hero-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 0 24px;
+    }
+    .orbit-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(0, 122, 255, 0.85) 0deg,
+        rgba(0, 122, 255, 0.12) 110deg,
+        rgba(52, 199, 89, 0.45) 210deg,
+        rgba(0, 122, 255, 0.05) 300deg,
+        rgba(0, 122, 255, 0.85) 360deg
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: slowSpin 14s linear infinite;
+      pointer-events: none;
+    }
+    .orbit-pulse {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 122, 255, 0.14) 0%, rgba(0, 122, 255, 0) 72%);
+      animation: breathe 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .hero-btn {
+      position: relative;
+      z-index: 2;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(155deg, #2b8dff 0%, #0066e6 100%);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(0, 122, 255, 0.28), inset 0 1px 1px rgba(255,255,255,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .hero-btn:active {
+      transform: scale(0.92);
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.22);
+    }
+    .hero-btn .plus { font-size: 32px; line-height: 1; font-weight: 300; }
+    .hero-btn .label { font-size: 19px; font-weight: 700; letter-spacing: 1px; }
+    .hero-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .standby-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #007aff;
+      animation: dotBlink 2.2s ease-in-out infinite;
+    }
+
+    @keyframes slowSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.96); opacity: 0.65; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes dotBlink {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
     .summary-bar {
       background: var(--card);
       border-radius: var(--radius);
@@ -56,137 +150,115 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
     }
     .summary-bar .val { font-size: 20px; font-weight: 700; color: var(--primary); }
     .summary-bar .lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .date-group { margin-bottom: 18px; }
-    .date-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--sub);
-      margin: 0 4px 8px;
-    }
+
+    .date-group { margin-bottom: 16px; }
+    .date-title { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 4px 8px; }
     .item-card {
       background: var(--card);
-      border-radius: var(--radius);
+      border-radius: 14px;
       padding: 12px 14px;
       margin-bottom: 8px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       gap: 10px;
+      animation: cardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .item-main { flex: 1; min-width: 0; }
-    .item-line {
-      font-size: 15px;
-      line-height: 1.45;
-      word-break: break-all;
-    }
-    .item-meta {
-      font-size: 12px;
-      color: var(--sub);
-      margin-top: 6px;
-    }
+    .item-line { font-size: 15px; line-height: 1.45; word-break: break-all; }
+    .item-meta { font-size: 12px; color: var(--sub); margin-top: 6px; }
     .tag {
       display: inline-block;
       padding: 2px 6px;
       border-radius: 6px;
       font-size: 11px;
       margin-right: 4px;
-      background: #eef4ff;
+      background: var(--primary-soft);
       color: var(--primary);
     }
     .tag.inv { background: #fff4e5; color: #c96f00; }
-    .del-btn {
-      border: none;
-      background: none;
-      color: var(--danger);
-      font-size: 13px;
-      padding: 4px 6px;
-      align-self: flex-start;
-    }
-    .empty {
-      text-align: center;
-      color: var(--sub);
-      padding: 48px 16px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .tools-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 20px;
-      font-size: 13px;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--sub);
-      text-decoration: underline;
-      padding: 6px;
-      font-size: 13px;
-    }
+    .del-btn { border: none; background: none; color: var(--danger); font-size: 13px; padding: 4px 6px; }
+    .empty { text-align: center; color: var(--sub); padding: 18px 12px; font-size: 13px; }
+
+    /* 底部精简栏：仅“更多”与快捷记一笔 */
     .dock {
       position: fixed;
       left: 0; right: 0; bottom: 0;
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(255,255,255,0.94);
-      backdrop-filter: blur(12px);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex;
       gap: 10px;
+      z-index: 20;
     }
     .btn {
-      flex: 1;
       border: none;
-      border-radius: 12px;
-      padding: 14px 12px;
-      font-size: 16px;
+      border-radius: 13px;
+      padding: 13px 14px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #e9e9ef; color: var(--text); flex: 0.7; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1.3; }
+    .btn-secondary { background: #eef0f4; color: var(--text); flex: 0.7; }
+    .btn-ghost { background: #f2f3f7; color: var(--text); flex: 1; }
 
-    /* 分步弹窗 */
+    /* 弹窗与过渡动画 */
     .mask {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.45);
+      background: rgba(15, 18, 26, 0.42);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 100;
       padding: 20px;
+      opacity: 0;
+      transition: opacity 0.24s ease;
     }
-    .mask.show { display: flex; }
+    .mask.show { display: flex; opacity: 1; }
     .modal {
       width: 100%;
-      max-width: 360px;
+      max-width: 370px;
       background: var(--card);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
     }
-    .step-indicator {
-      font-size: 12px;
-      color: var(--sub);
-      margin-bottom: 6px;
+    .mask.show .modal { transform: translateY(0) scale(1); }
+
+    .step-stage {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
-    .modal h2 {
-      margin: 0 0 14px;
-      font-size: 19px;
-    }
+    .step-stage.slide-out-left { transform: translateX(-28px); opacity: 0; }
+    .step-stage.slide-out-right { transform: translateX(28px); opacity: 0; }
+    .step-stage.prep-left { transform: translateX(-28px); opacity: 0; transition: none; }
+    .step-stage.prep-right { transform: translateX(28px); opacity: 0; transition: none; }
+
+    .step-indicator { font-size: 12px; color: var(--sub); margin-bottom: 6px; }
+    .modal h2 { margin: 0 0 14px; font-size: 19px; }
     .modal input, .modal select, .modal textarea {
       width: 100%;
       padding: 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 16px;
-      background: #fafafa;
+      background: #f9fafc;
       color: var(--text);
       outline: none;
     }
@@ -194,33 +266,62 @@
       border-color: var(--primary);
       background: #fff;
     }
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chip {
       border: 1px solid var(--border);
-      background: #f5f5f7;
+      background: #f5f6f9;
       color: var(--text);
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 13px;
     }
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+    /* “更多”底部抽屉 */
+    .sheet-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 18, 26, 0.38);
+      display: none;
+      align-items: flex-end;
+      z-index: 120;
+      opacity: 0;
+      transition: opacity 0.22s ease;
     }
-    .modal-actions .btn { padding: 12px; font-size: 15px; }
-    .btn-ghost { background: #f2f2f7; color: var(--text); }
+    .sheet-mask.show { display: flex; opacity: 1; }
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-mask.show .sheet { transform: translateY(0); }
+    .sheet-title { font-size: 14px; color: var(--sub); text-align: center; margin-bottom: 12px; }
+    .sheet-item {
+      width: 100%;
+      text-align: left;
+      background: #f6f7fa;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .sheet-item.danger { color: var(--danger); background: #fff3f2; }
+
     .toast {
       position: fixed;
       top: calc(64px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(28,28,30,0.9);
+      background: rgba(24, 25, 28, 0.92);
       color: #fff;
       padding: 8px 16px;
       border-radius: 999px;
@@ -238,6 +339,21 @@
 </header>
 
 <main>
+  <section class="hero-zone">
+    <div class="orbit-wrap">
+      <div class="orbit-ring"></div>
+      <div class="orbit-pulse"></div>
+      <button class="hero-btn" onclick="openWizard()">
+        <span class="plus">+</span>
+        <span class="label">记一笔</span>
+      </button>
+    </div>
+    <div class="hero-hint">
+      <span class="standby-dot"></span>
+      <span>待命就绪 · 点按进入分步录入</span>
+    </div>
+  </section>
+
   <div class="summary-bar">
     <div>
       <div class="val" id="totalAmount">¥0.00</div>
@@ -250,27 +366,34 @@
   </div>
 
   <div id="listContainer"></div>
-
-  <div class="tools-row">
-    <button class="link-btn" onclick="restoreFromSnapshot()">从自动快照恢复</button>
-    <button class="link-btn" onclick="exportBackupJSON()">手动导出JSON</button>
-    <button class="link-btn" onclick="document.getElementById('importFile').click()">导入JSON</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
-    <button class="link-btn" style="color:var(--danger)" onclick="clearAll()">清空记录</button>
-  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
 </main>
 
 <div class="dock">
-  <button class="btn btn-secondary" onclick="exportTXT()">导出 TXT</button>
-  <button class="btn btn-primary" onclick="openWizard()">+ 记一笔</button>
+  <button class="btn btn-secondary" onclick="openSheet()">更多</button>
+  <button class="btn btn-primary" onclick="openWizard()">记一笔</button>
+</div>
+
+<!-- 更多功能抽屉 -->
+<div class="sheet-mask" id="sheetMask" onclick="closeSheetOnMask(event)">
+  <div class="sheet">
+    <div class="sheet-title">导出与本地管理</div>
+    <button class="sheet-item" onclick="closeSheet(); exportTXT();">导出 TXT（报销待整理）</button>
+    <button class="sheet-item" onclick="closeSheet(); exportBackupJSON();">导出 JSON 备份</button>
+    <button class="sheet-item" onclick="closeSheet(); document.getElementById('importFile').click();">导入 JSON 恢复</button>
+    <button class="sheet-item" onclick="closeSheet(); restoreFromSnapshot();">从自动快照恢复</button>
+    <button class="sheet-item danger" onclick="closeSheet(); clearAll();">清空当前记录</button>
+  </div>
 </div>
 
 <!-- 分步弹窗 -->
 <div class="mask" id="wizardMask">
   <div class="modal">
-    <div class="step-indicator" id="stepText">步骤 1 / 5</div>
-    <h2 id="stepTitle">输入金额</h2>
-    <div id="stepBody"></div>
+    <div class="step-stage" id="stepStage">
+      <div class="step-indicator" id="stepText">步骤 1 / 5</div>
+      <h2 id="stepTitle">1. 金额</h2>
+      <div id="stepBody"></div>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="prevBtn" onclick="prevStep()">取消</button>
       <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">下一步</button>
@@ -281,7 +404,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ====== 支出类型（含自定义手填） ======
   const EXPENSE_TYPES = [
     "办公费", "差旅费", "行车费用", "标书费",
     "检验试验费", "材料费", "业务费", "劳保用品",
@@ -291,13 +413,13 @@
   const INVOICE_TYPES = ["专用发票", "普通发票", "无发票"];
   const SUMMARY_CHIPS = ["高铁", "酒店", "晚饭", "午饭", "打车", "加油", "停车"];
 
-  // ====== 存储键名（双写无感备份） ======
   const KEY_MAIN = "reimb_records_main_v1";
   const KEY_AUTO_BACKUP = "reimb_records_auto_backup_v1";
 
   let records = loadRecords();
   let currentStep = 0;
   let draft = {};
+  let animatingStep = false;
 
   function loadRecords() {
     try {
@@ -309,25 +431,17 @@
     return [];
   }
 
-  // 每次点“完成”时自动无感双写备份（不弹窗）
   function saveAndAutoBackup() {
     const json = JSON.stringify(records);
     localStorage.setItem(KEY_MAIN, json);
-    const snapshot = {
-      backupAt: formatDateTime(new Date()),
-      records: records
-    };
+    const snapshot = { backupAt: formatDateTime(new Date()), records };
     localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify(snapshot));
     updateBackupBadge(snapshot.backupAt);
   }
 
   function updateBackupBadge(timeStr) {
     const el = document.getElementById("backupStatus");
-    if (timeStr) {
-      el.textContent = "已自动备份 " + timeStr.slice(11, 19);
-    } else {
-      el.textContent = "本地自动备份就绪";
-    }
+    el.textContent = timeStr ? "已自动备份 " + timeStr.slice(11, 19) : "本地自动备份就绪";
   }
 
   function showToast(msg) {
@@ -338,7 +452,6 @@
     t._timer = setTimeout(() => { t.style.display = "none"; }, 1800);
   }
 
-  // 安全计算如 "211+256" 的金额表达式
   function calcAmount(str) {
     const cleaned = String(str || "").replace(/[^\d.+\-*/() ]/g, "").trim();
     if (!cleaned) return 0;
@@ -372,7 +485,7 @@
 
     if (records.length === 0) {
       document.getElementById("dateRange").textContent = "—";
-      container.innerHTML = `<div class="empty">还没有支出记录<br/>点击右下角「+ 记一笔」开始按步骤录入</div>`;
+      container.innerHTML = `<div class="empty">暂无记录，点上方「记一笔」开始</div>`;
       return;
     }
 
@@ -417,12 +530,9 @@
   }
 
   function clearAll() {
-    if (!records.length) return;
-    if (confirm("确定清空当前所有记录吗？（会自动留存一份本地快照，清空后可点“从自动快照恢复”）")) {
-      localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify({
-        backupAt: formatDateTime(new Date()),
-        records: records
-      }));
+    if (!records.length) return showToast("当前没有记录");
+    if (confirm("确定清空当前所有记录吗？（会自动留存一份本地快照）")) {
+      localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify({ backupAt: formatDateTime(new Date()), records }));
       records = [];
       localStorage.setItem(KEY_MAIN, "[]");
       render();
@@ -445,7 +555,22 @@
     }
   }
 
-  // ====== 分步弹窗逻辑：金额 -> 支出摘要 -> 支出类型 -> 发票类型 -> 备注 ======
+  // 更多抽屉
+  function openSheet() {
+    const m = document.getElementById("sheetMask");
+    m.style.display = "flex";
+    requestAnimationFrame(() => m.classList.add("show"));
+  }
+  function closeSheet() {
+    const m = document.getElementById("sheetMask");
+    m.classList.remove("show");
+    setTimeout(() => { if (!m.classList.contains("show")) m.style.display = "none"; }, 240);
+  }
+  function closeSheetOnMask(e) {
+    if (e.target.id === "sheetMask") closeSheet();
+  }
+
+  // 分步弹窗
   const steps = [
     {
       title: "1. 金额",
@@ -528,21 +653,48 @@
   function openWizard() {
     draft = { category: "差旅费", invoiceType: INVOICE_TYPES[1] };
     currentStep = 0;
-    document.getElementById("wizardMask").classList.add("show");
-    renderStep();
+    const mask = document.getElementById("wizardMask");
+    mask.style.display = "flex";
+    renderStepContent(false);
+    requestAnimationFrame(() => mask.classList.add("show"));
   }
 
-  function renderStep() {
+  function closeWizard() {
+    const mask = document.getElementById("wizardMask");
+    mask.classList.remove("show");
+    setTimeout(() => { if (!mask.classList.contains("show")) mask.style.display = "none"; }, 260);
+  }
+
+  function renderStepContent(focusInput = true) {
     const s = steps[currentStep];
     document.getElementById("stepText").textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
     document.getElementById("stepTitle").textContent = s.title;
     document.getElementById("stepBody").innerHTML = s.render();
     document.getElementById("prevBtn").textContent = currentStep === 0 ? "取消" : "上一步";
     document.getElementById("nextBtn").textContent = currentStep === steps.length - 1 ? "完成" : "下一步";
+    if (focusInput) {
+      setTimeout(() => {
+        const inp = document.getElementById("wInput");
+        if (inp && inp.tagName !== "SELECT") inp.focus();
+      }, 120);
+    }
+  }
+
+  function transitionStep(dir) {
+    if (animatingStep) return;
+    animatingStep = true;
+    const stage = document.getElementById("stepStage");
+    stage.classList.add(dir === "next" ? "slide-out-left" : "slide-out-right");
     setTimeout(() => {
-      const inp = document.getElementById("wInput");
-      if (inp && inp.tagName !== "SELECT") inp.focus();
-    }, 80);
+      currentStep += dir === "next" ? 1 : -1;
+      stage.classList.remove("slide-out-left", "slide-out-right");
+      stage.classList.add(dir === "next" ? "prep-right" : "prep-left");
+      renderStepContent(true);
+      requestAnimationFrame(() => {
+        stage.classList.remove("prep-right", "prep-left");
+        setTimeout(() => { animatingStep = false; }, 220);
+      });
+    }, 180);
   }
 
   function appendChar(ch) {
@@ -550,11 +702,9 @@
     inp.value += ch;
     inp.focus();
   }
-
   function setVal(val) {
     document.getElementById("wInput").value = val;
   }
-
   function toggleCustomType(val) {
     const customInp = document.getElementById("customTypeInput");
     if (!customInp) return;
@@ -567,20 +717,17 @@
   }
 
   function prevStep() {
-    if (currentStep === 0) {
-      document.getElementById("wizardMask").classList.remove("show");
-    } else {
-      currentStep--;
-      renderStep();
-    }
+    if (animatingStep) return;
+    if (currentStep === 0) closeWizard();
+    else transitionStep("prev");
   }
 
   function nextStep() {
+    if (animatingStep) return;
     const err = steps[currentStep].save();
     if (err) return showToast(err);
     if (currentStep < steps.length - 1) {
-      currentStep++;
-      renderStep();
+      transitionStep("next");
     } else {
       const now = new Date();
       records.push({
@@ -594,12 +741,11 @@
         note: draft.note
       });
       saveAndAutoBackup();
-      document.getElementById("wizardMask").classList.remove("show");
+      closeWizard();
       render();
     }
   }
 
-  // ====== 导出 TXT（仅保留日期，按模板样式拼接） ======
   function exportTXT() {
     if (!records.length) return showToast("暂无可导出的记录");
     const sorted = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
@@ -608,19 +754,11 @@
       if (!groups.has(r.dateStr)) groups.set(r.dateStr, []);
       groups.get(r.dateStr).push(r);
     });
-
     const dates = [...groups.keys()];
     const blocks = [];
-    groups.forEach((items, dateStr) => {
-      const lines = [dateStr, ...items.map(formatLine)];
-      blocks.push(lines.join("\n"));
-    });
-
-    const content = blocks.join("\n\n");
+    groups.forEach((items, dateStr) => blocks.push([dateStr, ...items.map(formatLine)].join("\n")));
     const rangeName = dates.length === 1 ? dates[0] : `${dates[0]}-${dates[dates.length - 1]}`;
-    const filename = `${rangeName}报销待整理.txt`;
-
-    downloadText(content, filename, "text/plain;charset=utf-8");
+    downloadText(blocks.join("\n\n"), `${rangeName}报销待整理.txt`, "text/plain;charset=utf-8");
   }
 
   function exportBackupJSON() {

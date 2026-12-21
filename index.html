@@ -313,6 +313,12 @@
       border-color: var(--primary);
       background: #fff;
     }
+    .field-tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.45;
+    }
     .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
 
     /* “更多”底部抽屉 + 手指按住/划过浮动动画 */
@@ -485,7 +491,7 @@
 
 <div class="dock">
   <button class="btn btn-secondary" onclick="openSheet()">更多</button>
-  <button class="btn btn-primary" onclick="openWizard()">记一笔</button>
+  <button class="btn btn-primary" onclick="openWizard(null, true)">数据补录</button>
 </div>
 
 <!-- 更多抽屉 -->
@@ -566,9 +572,11 @@
   const KEY_AUTO_BACKUP = "reimb_records_auto_backup_v1";
 
   let records = loadRecords();
+  let activeSteps = [];
   let currentStep = 0;
   let draft = {};
   let editingId = null;
+  let isSupplementMode = false;
   let pendingEditRecord = null;
   let animatingStep = false;
 
@@ -625,13 +633,43 @@
     }
   }
 
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
   function formatDateCN(date) {
     return `${date.getMonth() + 1}月${date.getDate()}日`;
   }
 
   function formatDateTime(date) {
-    const p = n => String(n).padStart(2, "0");
-    return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`;
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
+
+  function toDateTimeLocalValue(date) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
+
+  function parseDateTimeLocal(val) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(val || "").trim());
+    if (!m) return null;
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    const hour = Number(m[4]);
+    const minute = Number(m[5]);
+    const second = Number(m[6] || "0");
+    const date = new Date(year, month - 1, day, hour, minute, second);
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day ||
+      date.getHours() !== hour ||
+      date.getMinutes() !== minute ||
+      date.getSeconds() !== second
+    ) {
+      return null;
+    }
+    return date;
   }
 
   function formatLine(r) {
@@ -708,7 +746,7 @@
     if (!pendingEditRecord) return;
     const target = pendingEditRecord;
     closeEditConfirm(false);
-    openWizard(target);
+    openWizard(target, false);
   }
 
   function openAppendAmountModal() {
@@ -820,9 +858,22 @@
   })();
 
   // 分步弹窗
-  const steps = [
+  const supplementDateTimeStep = {
+    title: "1. 补录日期和时间",
+    render: () => `
+      <input id="wInput" type="datetime-local" step="1" value="${draft.supplementAt || toDateTimeLocalValue(new Date())}" />
+      <div class="field-tip">导出 TXT 时仅保留日期，精确时间用于分组排序与核对</div>`,
+    save: () => {
+      const v = document.getElementById("wInput").value.trim();
+      if (!parseDateTimeLocal(v)) return "请选择有效的补录日期和时间";
+      draft.supplementAt = v;
+      return null;
+    }
+  };
+
+  const baseSteps = [
     {
-      title: "1. 金额",
+      title: "金额",
       render: () => `
         <input id="wInput" type="text" inputmode="decimal" placeholder="如：117 或 211+256" value="${draft.amount || ""}" />`,
       save: () => {
@@ -833,7 +884,7 @@
       }
     },
     {
-      title: "2. 支出摘要",
+      title: "支出摘要",
       render: () => `
         <input id="wInput" type="text" placeholder="如：高铁、酒店、晚饭" value="${draft.summary || ""}" />
         <div class="quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
@@ -847,7 +898,7 @@
       }
     },
     {
-      title: "3. 支出类型",
+      title: "支出类型",
       render: () => {
         const presetTypes = EXPENSE_TYPES.slice(0, -1);
         const isCustom = draft.category && !presetTypes.includes(draft.category);
@@ -875,7 +926,7 @@
       }
     },
     {
-      title: "4. 发票类型",
+      title: "发票类型",
       render: () => `
         <select id="wInput">
           ${INVOICE_TYPES.map(t => `<option value="${t}" ${draft.invoiceType === t ? "selected" : ""}>${t}</option>`).join("")}
@@ -886,7 +937,7 @@
       }
     },
     {
-      title: "5. 备注（必填）",
+      title: "备注（必填）",
       render: () => `
         <textarea id="wInput" rows="3" placeholder="无">${draft.note || ""}</textarea>`,
       save: () => {
@@ -899,7 +950,18 @@
     }
   ];
 
-  function openWizard(existingRecord = null) {
+  function buildSteps(supplementMode) {
+    const offset = supplementMode ? 1 : 0;
+    const mappedBase = baseSteps.map((s, idx) => ({
+      ...s,
+      title: `${idx + 1 + offset}. ${s.title}`
+    }));
+    return supplementMode ? [supplementDateTimeStep, ...mappedBase] : mappedBase;
+  }
+
+  function openWizard(existingRecord = null, supplementMode = false) {
+    isSupplementMode = !existingRecord && supplementMode;
+    activeSteps = buildSteps(isSupplementMode);
     if (existingRecord) {
       editingId = existingRecord.id;
       draft = {
@@ -907,11 +969,17 @@
         summary: existingRecord.summary,
         category: existingRecord.category,
         invoiceType: existingRecord.invoiceType,
-        note: existingRecord.note
+        note: existingRecord.note,
+        supplementAt: ""
       };
     } else {
       editingId = null;
-      draft = { category: "差旅费", invoiceType: INVOICE_TYPES[1], note: "" };
+      draft = {
+        category: "差旅费",
+        invoiceType: INVOICE_TYPES[1],
+        note: "",
+        supplementAt: isSupplementMode ? toDateTimeLocalValue(new Date()) : ""
+      };
     }
     currentStep = 0;
     const mask = document.getElementById("wizardMask");
@@ -922,22 +990,24 @@
 
   function closeWizard() {
     editingId = null;
+    isSupplementMode = false;
     const mask = document.getElementById("wizardMask");
     mask.classList.remove("show");
     setTimeout(() => { if (!mask.classList.contains("show")) mask.style.display = "none"; }, 240);
   }
 
   function renderStepContent(focusInput = true) {
-    const s = steps[currentStep];
-    document.getElementById("stepText").textContent = `${editingId ? "编辑中 · " : ""}步骤 ${currentStep + 1} / ${steps.length}`;
+    const s = activeSteps[currentStep];
+    const prefix = editingId ? "编辑中 · " : (isSupplementMode ? "补录中 · " : "");
+    document.getElementById("stepText").textContent = `${prefix}步骤 ${currentStep + 1} / ${activeSteps.length}`;
     document.getElementById("stepTitle").textContent = s.title;
     document.getElementById("stepBody").innerHTML = s.render();
     document.getElementById("prevBtn").textContent = currentStep === 0 ? "取消" : "上一步";
-    document.getElementById("nextBtn").textContent = currentStep === steps.length - 1 ? "完成" : "下一步";
+    document.getElementById("nextBtn").textContent = currentStep === activeSteps.length - 1 ? "完成" : "下一步";
     if (focusInput) {
       setTimeout(() => {
         const inp = document.getElementById("wInput");
-        if (inp && inp.tagName !== "SELECT") inp.focus();
+        if (inp && inp.tagName !== "SELECT" && inp.type !== "datetime-local") inp.focus();
       }, 120);
     }
   }
@@ -981,19 +1051,21 @@
 
   function nextStep() {
     if (animatingStep) return;
-    const err = steps[currentStep].save();
+    const err = activeSteps[currentStep].save();
     if (err) return showAlert(err);
-    if (currentStep < steps.length - 1) {
+    if (currentStep < activeSteps.length - 1) {
       transitionStep("next");
     } else {
-      const now = new Date();
+      const targetDate = isSupplementMode
+        ? (parseDateTimeLocal(draft.supplementAt) || new Date())
+        : new Date();
       if (editingId) {
         const idx = records.findIndex(r => r.id === editingId);
         if (idx !== -1) {
           records[idx] = {
             ...records[idx],
-            timestamp: formatDateTime(now),
-            dateStr: formatDateCN(now),
+            timestamp: formatDateTime(targetDate),
+            dateStr: formatDateCN(targetDate),
             amount: draft.amount,
             summary: draft.summary,
             category: draft.category,
@@ -1003,9 +1075,9 @@
         }
       } else {
         records.push({
-          id: String(now.getTime()),
-          timestamp: formatDateTime(now),
-          dateStr: formatDateCN(now),
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          timestamp: formatDateTime(targetDate),
+          dateStr: formatDateCN(targetDate),
           amount: draft.amount,
           summary: draft.summary,
           category: draft.category,

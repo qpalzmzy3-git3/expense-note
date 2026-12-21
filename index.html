@@ -10,32 +10,38 @@
   <title>报销待整理 · 本地记账</title>
   <style>
     :root {
-      --bg: #f4f5f8;
+      --bg: #f3f5f8;
       --card: #ffffff;
-      --text: #18191c;
-      --sub: #8a8f98;
-      --primary: #007aff;
-      --primary-soft: rgba(0, 122, 255, 0.12);
-      --danger: #ff3b30;
-      --border: #e6e8ee;
+      --text: #181a1f;
+      --sub: #7d8492;
+      --primary: #0f6fff;
+      --accent: #f59e0b;
+      --mint: #10b981;
+      --danger: #ef4444;
+      --border: #e5e8ef;
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
+      height: 100dvh;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: radial-gradient(circle at 50% 18%, #ffffff 0%, var(--bg) 62%);
+      background: radial-gradient(circle at 50% 14%, #ffffff 0%, var(--bg) 68%);
       color: var(--text);
-      min-height: 100dvh;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* 固定顶部 */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(244, 245, 248, 0.82);
-      backdrop-filter: blur(14px);
-      padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+      flex: 0 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 18px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -43,25 +49,41 @@
     header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
     .backup-dot {
       font-size: 12px;
-      color: #248a3d;
-      background: rgba(52, 199, 89, 0.14);
-      padding: 4px 9px;
+      color: #059669;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 4px 10px;
       border-radius: 999px;
+      font-weight: 500;
     }
-    main { padding: 8px 16px 24px; max-width: 600px; margin: 0 auto; }
 
-    /* 首页中心大按钮 + 缓慢转动光环 */
+    /* 固定启动区 + 两侧简画 */
     .hero-zone {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 12px;
+    }
+    .side-doodle {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 22px 0 24px;
+      gap: 6px;
+      opacity: 0.9;
+      animation: floatSide 4.2s ease-in-out infinite;
     }
+    .side-doodle.right { animation-delay: -2.1s; }
+    .side-doodle span { font-size: 11px; color: var(--sub); letter-spacing: 0.5px; }
+    @keyframes floatSide {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
     .orbit-wrap {
       position: relative;
-      width: 176px;
-      height: 176px;
+      width: 164px;
+      height: 164px;
       display: grid;
       place-items: center;
     }
@@ -71,92 +93,84 @@
       border-radius: 50%;
       background: conic-gradient(
         from 0deg,
-        rgba(0, 122, 255, 0.85) 0deg,
-        rgba(0, 122, 255, 0.12) 110deg,
-        rgba(52, 199, 89, 0.45) 210deg,
-        rgba(0, 122, 255, 0.05) 300deg,
-        rgba(0, 122, 255, 0.85) 360deg
+        #0f6fff 0deg 85deg,
+        rgba(15, 111, 255, 0.12) 85deg 130deg,
+        #10b981 130deg 225deg,
+        rgba(16, 185, 129, 0.12) 225deg 265deg,
+        #f59e0b 265deg 335deg,
+        rgba(245, 158, 11, 0.16) 335deg 360deg
       );
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-      animation: slowSpin 14s linear infinite;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: ringSpin 6.5s linear infinite;
+      filter: drop-shadow(0 0 8px rgba(15, 111, 255, 0.25));
       pointer-events: none;
     }
-    .orbit-pulse {
+    .orbit-ticks {
       position: absolute;
-      inset: 10px;
+      inset: 9px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 122, 255, 0.14) 0%, rgba(0, 122, 255, 0) 72%);
-      animation: breathe 3.6s ease-in-out infinite;
+      border: 1.5px dashed rgba(15, 111, 255, 0.32);
+      animation: ringSpinReverse 14s linear infinite;
       pointer-events: none;
     }
+    @keyframes ringSpin { to { transform: rotate(360deg); } }
+    @keyframes ringSpinReverse { to { transform: rotate(-360deg); } }
+
     .hero-btn {
       position: relative;
       z-index: 2;
-      width: 146px;
-      height: 146px;
+      width: 134px;
+      height: 134px;
       border-radius: 50%;
-      border: none;
-      background: linear-gradient(155deg, #2b8dff 0%, #0066e6 100%);
-      color: #fff;
-      box-shadow: 0 14px 30px rgba(0, 122, 255, 0.28), inset 0 1px 1px rgba(255,255,255,0.45);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(160deg, #ffffff 0%, #eef4ff 55%, #e3ecff 100%);
+      color: var(--text);
+      box-shadow:
+        0 14px 28px rgba(24, 39, 75, 0.14),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .hero-btn:active {
-      transform: scale(0.92);
-      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.22);
-    }
-    .hero-btn .plus { font-size: 32px; line-height: 1; font-weight: 300; }
-    .hero-btn .label { font-size: 19px; font-weight: 700; letter-spacing: 1px; }
+    .hero-btn:active { transform: scale(0.92); }
+    .hero-btn .label { font-size: 16px; font-weight: 700; color: #0f2957; letter-spacing: 0.6px; }
     .hero-hint {
-      margin-top: 12px;
+      grid-column: 1 / -1;
+      text-align: center;
       font-size: 12px;
       color: var(--sub);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .standby-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #007aff;
-      animation: dotBlink 2.2s ease-in-out infinite;
+      margin-top: 2px;
     }
 
-    @keyframes slowSpin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes breathe {
-      0%, 100% { transform: scale(0.96); opacity: 0.65; }
-      50% { transform: scale(1.06); opacity: 1; }
-    }
-    @keyframes dotBlink {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 1; }
-    }
-
+    /* 固定汇总条 */
+    .summary-wrap { flex: 0 0 auto; padding: 0 16px 10px; }
     .summary-bar {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
       border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
     .summary-bar .val { font-size: 20px; font-weight: 700; color: var(--primary); }
     .summary-bar .lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
 
-    .date-group { margin-bottom: 16px; }
-    .date-title { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 4px 8px; }
+    /* 独立滚动的明细区域 */
+    .scroll-area {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 16px calc(86px + env(safe-area-inset-bottom));
+    }
+    .date-group { margin-bottom: 14px; }
+    .date-title { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 4px 7px; }
     .item-card {
       background: var(--card);
       border-radius: 14px;
@@ -165,8 +179,9 @@
       border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      animation: cardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes cardIn {
       from { opacity: 0; transform: translateY(8px); }
@@ -181,19 +196,29 @@
       border-radius: 6px;
       font-size: 11px;
       margin-right: 4px;
-      background: var(--primary-soft);
+      background: rgba(15, 111, 255, 0.1);
       color: var(--primary);
     }
     .tag.inv { background: #fff4e5; color: #c96f00; }
-    .del-btn { border: none; background: none; color: var(--danger); font-size: 13px; padding: 4px 6px; }
-    .empty { text-align: center; color: var(--sub); padding: 18px 12px; font-size: 13px; }
+    .edit-btn {
+      border: 1px solid rgba(15, 111, 255, 0.22);
+      background: rgba(15, 111, 255, 0.08);
+      color: var(--primary);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--sub); padding: 28px 12px; font-size: 13px; }
 
-    /* 底部精简栏：仅“更多”与快捷记一笔 */
+    /* 底部固定栏 */
     .dock {
       position: fixed;
       left: 0; right: 0; bottom: 0;
       padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex;
@@ -207,18 +232,19 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.16s ease, opacity 0.16s ease;
+      transition: transform 0.16s ease;
     }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--primary); color: #fff; flex: 1.3; }
-    .btn-secondary { background: #eef0f4; color: var(--text); flex: 0.7; }
+    .btn-secondary { background: #eef0f5; color: var(--text); flex: 0.7; }
     .btn-ghost { background: #f2f3f7; color: var(--text); flex: 1; }
+    .btn-danger { background: var(--danger); color: #fff; flex: 1; }
 
-    /* 弹窗与过渡动画 */
+    /* 分步弹窗与过渡动画 */
     .mask {
       position: fixed;
       inset: 0;
-      background: rgba(15, 18, 26, 0.42);
+      background: rgba(15, 18, 26, 0.44);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -226,32 +252,29 @@
       z-index: 100;
       padding: 20px;
       opacity: 0;
-      transition: opacity 0.24s ease;
+      transition: opacity 0.22s ease;
     }
     .mask.show { display: flex; opacity: 1; }
     .modal {
       width: 100%;
-      max-width: 370px;
+      max-width: 372px;
       background: var(--card);
       border-radius: 22px;
       padding: 22px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
       transform: translateY(18px) scale(0.96);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
     .mask.show .modal { transform: translateY(0) scale(1); }
-
-    .step-stage {
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-    }
+    .step-stage { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
     .step-stage.slide-out-left { transform: translateX(-28px); opacity: 0; }
     .step-stage.slide-out-right { transform: translateX(28px); opacity: 0; }
     .step-stage.prep-left { transform: translateX(-28px); opacity: 0; transition: none; }
     .step-stage.prep-right { transform: translateX(28px); opacity: 0; transition: none; }
-
     .step-indicator { font-size: 12px; color: var(--sub); margin-bottom: 6px; }
     .modal h2 { margin: 0 0 14px; font-size: 19px; }
+    .modal p { margin: 0 0 16px; font-size: 15px; line-height: 1.55; color: var(--text); }
     .modal input, .modal select, .modal textarea {
       width: 100%;
       padding: 12px;
@@ -277,7 +300,7 @@
     }
     .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
 
-    /* “更多”底部抽屉 */
+    /* “更多”底部抽屉 + 按住/划过浮动动画 */
     .sheet-mask {
       position: fixed;
       inset: 0;
@@ -291,7 +314,7 @@
     .sheet-mask.show { display: flex; opacity: 1; }
     .sheet {
       width: 100%;
-      max-width: 600px;
+      max-width: 640px;
       margin: 0 auto;
       background: var(--card);
       border-radius: 22px 22px 0 0;
@@ -305,84 +328,172 @@
       width: 100%;
       text-align: left;
       background: #f6f7fa;
-      border: none;
-      border-radius: 13px;
+      border: 1px solid transparent;
+      border-radius: 14px;
       padding: 14px 16px;
       font-size: 15px;
       font-weight: 500;
       color: var(--text);
       margin-bottom: 8px;
       cursor: pointer;
+      transform: translateY(0) scale(1);
+      box-shadow: 0 0 0 rgba(15, 111, 255, 0);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .sheet-item.is-floating {
+      transform: translateY(-5px) scale(1.015);
+      background: #ffffff;
+      border-color: rgba(15, 111, 255, 0.28);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
     }
     .sheet-item.danger { color: var(--danger); background: #fff3f2; }
+    .sheet-item.danger.is-floating {
+      border-color: rgba(239, 68, 68, 0.32);
+      box-shadow: 0 10px 22px rgba(239, 68, 68, 0.14);
+    }
 
-    .toast {
+    /* 居中弹窗提示（错误/提醒） */
+    .alert-mask {
       position: fixed;
-      top: calc(64px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(24, 25, 28, 0.92);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 13px;
+      inset: 0;
+      background: rgba(15, 18, 26, 0.45);
       display: none;
-      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 24px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .alert-mask.show { display: flex; opacity: 1; }
+    .alert-box {
+      width: 100%;
+      max-width: 320px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+      transform: scale(0.92);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .alert-mask.show .alert-box { transform: scale(1); }
+    .alert-badge {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+    }
+    .alert-badge.info { background: rgba(15, 111, 255, 0.12); color: var(--primary); }
+    .alert-msg { font-size: 15px; line-height: 1.5; color: var(--text); margin-bottom: 16px; }
+    .alert-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
+<div class="app-shell">
+  <header>
+    <h1>报销待整理</h1>
+    <span class="backup-dot" id="backupStatus">本地自动备份就绪</span>
+  </header>
 
-<header>
-  <h1>报销待整理</h1>
-  <span class="backup-dot" id="backupStatus">本地自动备份就绪</span>
-</header>
-
-<main>
   <section class="hero-zone">
+    <div class="side-doodle">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <rect x="10" y="7" width="28" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <line x1="16" y1="16" x2="32" y2="16" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="16" y1="23" x2="28" y2="23" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="33" cy="33" r="8" fill="#10b981"/>
+        <path d="M29.8 33.2L32 35.4L36.4 30.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>票据核对</span>
+    </div>
+
     <div class="orbit-wrap">
       <div class="orbit-ring"></div>
-      <div class="orbit-pulse"></div>
+      <div class="orbit-ticks"></div>
       <button class="hero-btn" onclick="openWizard()">
-        <span class="plus">+</span>
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+          <rect x="10" y="6" width="24" height="32" rx="5" fill="#0f6fff" opacity="0.14" stroke="#0f6fff" stroke-width="2.2"/>
+          <path d="M16 15H28M16 21H25" stroke="#0f6fff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="33" cy="33" r="10" fill="#f59e0b"/>
+          <path d="M33 28.5V37.5M28.5 33H37.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
         <span class="label">记一笔</span>
       </button>
     </div>
-    <div class="hero-hint">
-      <span class="standby-dot"></span>
-      <span>待命就绪 · 点按进入分步录入</span>
+
+    <div class="side-doodle right">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <circle cx="20" cy="26" r="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/>
+        <path d="M20 21V31M16.5 24.5H23.5" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M29 18L35 13L39 16L43 10" stroke="#0f6fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>收支趋势</span>
     </div>
+
+    <div class="hero-hint">待命就绪 · 点按进入分步录入</div>
   </section>
 
-  <div class="summary-bar">
-    <div>
-      <div class="val" id="totalAmount">¥0.00</div>
-      <div class="lbl">合计金额（支持 211+256 计算）</div>
-    </div>
-    <div style="text-align:right">
-      <div class="val" id="totalCount" style="color:var(--text)">0 笔</div>
-      <div class="lbl" id="dateRange">—</div>
+  <div class="summary-wrap">
+    <div class="summary-bar">
+      <div>
+        <div class="val" id="totalAmount">¥0.00</div>
+        <div class="lbl">合计金额（支持 211+256 计算）</div>
+      </div>
+      <div style="text-align:right">
+        <div class="val" id="totalCount" style="color:var(--text)">0 笔</div>
+        <div class="lbl" id="dateRange">—</div>
+      </div>
     </div>
   </div>
 
-  <div id="listContainer"></div>
+  <div class="scroll-area" id="listContainer"></div>
   <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
-</main>
+</div>
 
 <div class="dock">
   <button class="btn btn-secondary" onclick="openSheet()">更多</button>
   <button class="btn btn-primary" onclick="openWizard()">记一笔</button>
 </div>
 
-<!-- 更多功能抽屉 -->
+<!-- 更多抽屉 -->
 <div class="sheet-mask" id="sheetMask" onclick="closeSheetOnMask(event)">
-  <div class="sheet">
+  <div class="sheet" id="sheetPanel">
     <div class="sheet-title">导出与本地管理</div>
     <button class="sheet-item" onclick="closeSheet(); exportTXT();">导出 TXT（报销待整理）</button>
     <button class="sheet-item" onclick="closeSheet(); exportBackupJSON();">导出 JSON 备份</button>
     <button class="sheet-item" onclick="closeSheet(); document.getElementById('importFile').click();">导入 JSON 恢复</button>
     <button class="sheet-item" onclick="closeSheet(); restoreFromSnapshot();">从自动快照恢复</button>
     <button class="sheet-item danger" onclick="closeSheet(); clearAll();">清空当前记录</button>
+  </div>
+</div>
+
+<!-- 编辑确认弹窗 -->
+<div class="mask" id="editConfirmMask">
+  <div class="modal">
+    <div class="step-indicator">确认修改</div>
+    <h2>是否需要修改该条目？</h2>
+    <p id="editConfirmPreview"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeEditConfirm()">否</button>
+      <button class="btn btn-primary" onclick="confirmEditStart()">是</button>
+    </div>
   </div>
 </div>
 
@@ -401,7 +512,14 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- 居中提示弹窗 -->
+<div class="alert-mask" id="alertMask" onclick="closeAlertOnMask(event)">
+  <div class="alert-box">
+    <div class="alert-badge" id="alertBadge">!</div>
+    <div class="alert-msg" id="alertMsg"></div>
+    <button class="alert-btn" onclick="closeAlert()">知道了</button>
+  </div>
+</div>
 
 <script>
   const EXPENSE_TYPES = [
@@ -419,6 +537,8 @@
   let records = loadRecords();
   let currentStep = 0;
   let draft = {};
+  let editingId = null;
+  let pendingEditRecord = null;
   let animatingStep = false;
 
   function loadRecords() {
@@ -432,8 +552,7 @@
   }
 
   function saveAndAutoBackup() {
-    const json = JSON.stringify(records);
-    localStorage.setItem(KEY_MAIN, json);
+    localStorage.setItem(KEY_MAIN, JSON.stringify(records));
     const snapshot = { backupAt: formatDateTime(new Date()), records };
     localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify(snapshot));
     updateBackupBadge(snapshot.backupAt);
@@ -444,12 +563,24 @@
     el.textContent = timeStr ? "已自动备份 " + timeStr.slice(11, 19) : "本地自动备份就绪";
   }
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => { t.style.display = "none"; }, 1800);
+  function showAlert(msg, type = "error") {
+    const mask = document.getElementById("alertMask");
+    const badge = document.getElementById("alertBadge");
+    document.getElementById("alertMsg").textContent = msg;
+    badge.textContent = type === "info" ? "i" : "!";
+    badge.className = type === "info" ? "alert-badge info" : "alert-badge";
+    mask.style.display = "flex";
+    requestAnimationFrame(() => mask.classList.add("show"));
+  }
+
+  function closeAlert() {
+    const mask = document.getElementById("alertMask");
+    mask.classList.remove("show");
+    setTimeout(() => { if (!mask.classList.contains("show")) mask.style.display = "none"; }, 180);
+  }
+
+  function closeAlertOnMask(e) {
+    if (e.target.id === "alertMask") closeAlert();
   }
 
   function calcAmount(str) {
@@ -489,16 +620,19 @@
       return;
     }
 
-    const sorted = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    // 最新记录显示在最上方（倒序）
+    const descRecords = [...records].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+    const ascDates = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp)).map(r => r.dateStr);
+    const firstDate = ascDates[0];
+    const lastDate = ascDates[ascDates.length - 1];
+    document.getElementById("dateRange").textContent =
+      firstDate === lastDate ? firstDate : `${firstDate} - ${lastDate}`;
+
     const groups = new Map();
-    sorted.forEach(r => {
+    descRecords.forEach(r => {
       if (!groups.has(r.dateStr)) groups.set(r.dateStr, []);
       groups.get(r.dateStr).push(r);
     });
-
-    const dates = [...groups.keys()];
-    document.getElementById("dateRange").textContent =
-      dates.length === 1 ? dates[0] : `${dates[0]} - ${dates[dates.length - 1]}`;
 
     let html = "";
     groups.forEach((items, dateStr) => {
@@ -515,7 +649,7 @@
                 <span>${r.timestamp.slice(11, 19)}</span>
               </div>
             </div>
-            <button class="del-btn" onclick="deleteRecord('${r.id}')">删除</button>
+            <button class="edit-btn" onclick="askEditRecord('${r.id}')">编辑</button>
           </div>`;
       });
       html += `</div>`;
@@ -523,52 +657,100 @@
     container.innerHTML = html;
   }
 
-  function deleteRecord(id) {
-    records = records.filter(r => r.id !== id);
-    saveAndAutoBackup();
-    render();
+  function askEditRecord(id) {
+    const target = records.find(r => r.id === id);
+    if (!target) return;
+    pendingEditRecord = target;
+    document.getElementById("editConfirmPreview").textContent = formatLine(target);
+    const m = document.getElementById("editConfirmMask");
+    m.style.display = "flex";
+    requestAnimationFrame(() => m.classList.add("show"));
+  }
+
+  function closeEditConfirm() {
+    pendingEditRecord = null;
+    const m = document.getElementById("editConfirmMask");
+    m.classList.remove("show");
+    setTimeout(() => { if (!m.classList.contains("show")) m.style.display = "none"; }, 200);
+  }
+
+  function confirmEditStart() {
+    if (!pendingEditRecord) return;
+    const target = pendingEditRecord;
+    closeEditConfirm();
+    openWizard(target);
   }
 
   function clearAll() {
-    if (!records.length) return showToast("当前没有记录");
+    if (!records.length) return showAlert("当前没有记录", "info");
     if (confirm("确定清空当前所有记录吗？（会自动留存一份本地快照）")) {
       localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify({ backupAt: formatDateTime(new Date()), records }));
       records = [];
       localStorage.setItem(KEY_MAIN, "[]");
       render();
-      showToast("已清空");
+      showAlert("已清空当前记录", "info");
     }
   }
 
   function restoreFromSnapshot() {
     try {
       const bak = localStorage.getItem(KEY_AUTO_BACKUP);
-      if (!bak) return showToast("暂无自动快照");
+      if (!bak) return showAlert("暂无自动快照", "info");
       const parsed = JSON.parse(bak);
-      if (!parsed.records || !parsed.records.length) return showToast("快照为空");
+      if (!parsed.records || !parsed.records.length) return showAlert("快照为空", "info");
       records = parsed.records;
       localStorage.setItem(KEY_MAIN, JSON.stringify(records));
       render();
-      showToast(`已恢复 ${parsed.records.length} 笔`);
+      showAlert(`已恢复 ${parsed.records.length} 笔记录`, "info");
     } catch (e) {
-      showToast("恢复失败");
+      showAlert("恢复失败");
     }
   }
 
-  // 更多抽屉
+  // 更多抽屉 + 手指按住/划过浮动反馈
   function openSheet() {
     const m = document.getElementById("sheetMask");
     m.style.display = "flex";
     requestAnimationFrame(() => m.classList.add("show"));
   }
   function closeSheet() {
+    clearFloatingItems();
     const m = document.getElementById("sheetMask");
     m.classList.remove("show");
-    setTimeout(() => { if (!m.classList.contains("show")) m.style.display = "none"; }, 240);
+    setTimeout(() => { if (!m.classList.contains("show")) m.style.display = "none"; }, 220);
   }
   function closeSheetOnMask(e) {
     if (e.target.id === "sheetMask") closeSheet();
   }
+  function clearFloatingItems() {
+    document.querySelectorAll(".sheet-item.is-floating").forEach(el => el.classList.remove("is-floating"));
+  }
+  (function bindSheetFloatGestures() {
+    const panel = document.getElementById("sheetPanel");
+    let activePointerId = null;
+    panel.addEventListener("pointerdown", e => {
+      const item = e.target.closest(".sheet-item");
+      if (!item) return;
+      activePointerId = e.pointerId;
+      clearFloatingItems();
+      item.classList.add("is-floating");
+    });
+    panel.addEventListener("pointermove", e => {
+      if (activePointerId !== e.pointerId) return;
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const item = target ? target.closest(".sheet-item") : null;
+      clearFloatingItems();
+      if (item && panel.contains(item)) item.classList.add("is-floating");
+    });
+    const release = e => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      activePointerId = null;
+      clearFloatingItems();
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    panel.addEventListener("pointerleave", clearFloatingItems);
+  })();
 
   // 分步弹窗
   const steps = [
@@ -640,18 +822,33 @@
       }
     },
     {
-      title: "5. 备注（选填）",
+      title: "5. 备注（必填）",
       render: () => `
-        <textarea id="wInput" rows="3" placeholder="如：潼南-成都 / 鼎盛国际，若尔盖项目开会">${draft.note || ""}</textarea>`,
+        <textarea id="wInput" rows="3" placeholder="无">${draft.note || ""}</textarea>`,
       save: () => {
-        draft.note = document.getElementById("wInput").value.trim();
+        const v = document.getElementById("wInput").value.trim();
+        if (!v) return "备注为必填项，且第一个字符必须是中文汉字";
+        if (!/^[\u4e00-\u9fff\u3400-\u4dbf]/.test(v)) return "备注第一个字符必须是中文汉字";
+        draft.note = v;
         return null;
       }
     }
   ];
 
-  function openWizard() {
-    draft = { category: "差旅费", invoiceType: INVOICE_TYPES[1] };
+  function openWizard(existingRecord = null) {
+    if (existingRecord) {
+      editingId = existingRecord.id;
+      draft = {
+        amount: existingRecord.amount,
+        summary: existingRecord.summary,
+        category: existingRecord.category,
+        invoiceType: existingRecord.invoiceType,
+        note: existingRecord.note
+      };
+    } else {
+      editingId = null;
+      draft = { category: "差旅费", invoiceType: INVOICE_TYPES[1], note: "" };
+    }
     currentStep = 0;
     const mask = document.getElementById("wizardMask");
     mask.style.display = "flex";
@@ -660,14 +857,15 @@
   }
 
   function closeWizard() {
+    editingId = null;
     const mask = document.getElementById("wizardMask");
     mask.classList.remove("show");
-    setTimeout(() => { if (!mask.classList.contains("show")) mask.style.display = "none"; }, 260);
+    setTimeout(() => { if (!mask.classList.contains("show")) mask.style.display = "none"; }, 240);
   }
 
   function renderStepContent(focusInput = true) {
     const s = steps[currentStep];
-    document.getElementById("stepText").textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById("stepText").textContent = `${editingId ? "编辑中 · " : ""}步骤 ${currentStep + 1} / ${steps.length}`;
     document.getElementById("stepTitle").textContent = s.title;
     document.getElementById("stepBody").innerHTML = s.render();
     document.getElementById("prevBtn").textContent = currentStep === 0 ? "取消" : "上一步";
@@ -725,21 +923,37 @@
   function nextStep() {
     if (animatingStep) return;
     const err = steps[currentStep].save();
-    if (err) return showToast(err);
+    if (err) return showAlert(err);
     if (currentStep < steps.length - 1) {
       transitionStep("next");
     } else {
       const now = new Date();
-      records.push({
-        id: String(now.getTime()),
-        timestamp: formatDateTime(now),
-        dateStr: formatDateCN(now),
-        amount: draft.amount,
-        summary: draft.summary,
-        category: draft.category,
-        invoiceType: draft.invoiceType,
-        note: draft.note
-      });
+      if (editingId) {
+        const idx = records.findIndex(r => r.id === editingId);
+        if (idx !== -1) {
+          records[idx] = {
+            ...records[idx],
+            timestamp: formatDateTime(now),
+            dateStr: formatDateCN(now),
+            amount: draft.amount,
+            summary: draft.summary,
+            category: draft.category,
+            invoiceType: draft.invoiceType,
+            note: draft.note
+          };
+        }
+      } else {
+        records.push({
+          id: String(now.getTime()),
+          timestamp: formatDateTime(now),
+          dateStr: formatDateCN(now),
+          amount: draft.amount,
+          summary: draft.summary,
+          category: draft.category,
+          invoiceType: draft.invoiceType,
+          note: draft.note
+        });
+      }
       saveAndAutoBackup();
       closeWizard();
       render();
@@ -747,7 +961,7 @@
   }
 
   function exportTXT() {
-    if (!records.length) return showToast("暂无可导出的记录");
+    if (!records.length) return showAlert("暂无可导出的记录", "info");
     const sorted = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     const groups = new Map();
     sorted.forEach(r => {
@@ -762,7 +976,7 @@
   }
 
   function exportBackupJSON() {
-    if (!records.length) return showToast("暂无数据");
+    if (!records.length) return showAlert("暂无可备份的数据", "info");
     const content = JSON.stringify({ backupAt: formatDateTime(new Date()), records }, null, 2);
     downloadText(content, "报销记账备份.json", "application/json;charset=utf-8");
   }
@@ -779,9 +993,9 @@
         records = list;
         saveAndAutoBackup();
         render();
-        showToast(`已导入 ${list.length} 笔`);
+        showAlert(`已导入 ${list.length} 笔记录`, "info");
       } catch (err) {
-        showToast("JSON 格式不正确");
+        showAlert("JSON 格式不正确");
       }
     };
     reader.readAsText(file);

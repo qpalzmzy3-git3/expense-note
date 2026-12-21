@@ -70,7 +70,7 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      opacity: 0.9;
+      opacity: 0.92;
       animation: floatSide 4.2s ease-in-out infinite;
     }
     .side-doodle.right { animation-delay: -2.1s; }
@@ -82,8 +82,8 @@
 
     .orbit-wrap {
       position: relative;
-      width: 164px;
-      height: 164px;
+      width: 168px;
+      height: 168px;
       display: grid;
       place-items: center;
     }
@@ -93,41 +93,42 @@
       border-radius: 50%;
       background: conic-gradient(
         from 0deg,
-        #0f6fff 0deg 85deg,
-        rgba(15, 111, 255, 0.12) 85deg 130deg,
-        #10b981 130deg 225deg,
-        rgba(16, 185, 129, 0.12) 225deg 265deg,
-        #f59e0b 265deg 335deg,
-        rgba(245, 158, 11, 0.16) 335deg 360deg
+        rgba(15, 111, 255, 0.88) 0deg,
+        rgba(15, 111, 255, 0.14) 115deg,
+        rgba(16, 185, 129, 0.58) 215deg,
+        rgba(245, 158, 11, 0.35) 295deg,
+        rgba(15, 111, 255, 0.88) 360deg
       );
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-      animation: ringSpin 6.5s linear infinite;
-      filter: drop-shadow(0 0 8px rgba(15, 111, 255, 0.25));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: slowSpin 13s linear infinite;
       pointer-events: none;
     }
-    .orbit-ticks {
+    .orbit-glow {
       position: absolute;
-      inset: 9px;
+      inset: 10px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(15, 111, 255, 0.32);
-      animation: ringSpinReverse 14s linear infinite;
+      background: radial-gradient(circle, rgba(15, 111, 255, 0.14) 0%, rgba(15, 111, 255, 0) 72%);
+      animation: breathe 3.6s ease-in-out infinite;
       pointer-events: none;
     }
-    @keyframes ringSpin { to { transform: rotate(360deg); } }
-    @keyframes ringSpinReverse { to { transform: rotate(-360deg); } }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.96); opacity: 0.65; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
 
     .hero-btn {
       position: relative;
       z-index: 2;
-      width: 134px;
-      height: 134px;
+      width: 136px;
+      height: 136px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      background: linear-gradient(160deg, #ffffff 0%, #eef4ff 55%, #e3ecff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(160deg, #ffffff 0%, #eff5ff 58%, #e4eeff 100%);
       color: var(--text);
       box-shadow:
-        0 14px 28px rgba(24, 39, 75, 0.14),
+        0 14px 28px rgba(24, 39, 75, 0.13),
         inset 0 2px 4px rgba(255, 255, 255, 0.95);
       display: flex;
       flex-direction: column;
@@ -162,15 +163,27 @@
     .summary-bar .val { font-size: 20px; font-weight: 700; color: var(--primary); }
     .summary-bar .lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
 
-    /* 独立滚动的明细区域 */
+    /* 独立滚动的明细区域 + 日期吸顶冻结 */
     .scroll-area {
       flex: 1 1 auto;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 2px 16px calc(86px + env(safe-area-inset-bottom));
+      padding: 0 16px calc(86px + env(safe-area-inset-bottom));
     }
-    .date-group { margin-bottom: 14px; }
-    .date-title { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 4px 7px; }
+    .date-group { margin-bottom: 16px; }
+    .date-title {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      font-size: 15px;
+      font-weight: 700;
+      color: #181a1f;
+      padding: 8px 6px;
+      margin: 0 0 8px;
+      background: rgba(243, 245, 248, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(229, 232, 239, 0.8);
+    }
     .item-card {
       background: var(--card);
       border-radius: 14px;
@@ -228,17 +241,17 @@
     .btn {
       border: none;
       border-radius: 13px;
-      padding: 13px 14px;
+      padding: 13px 12px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.16s ease;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: #fff; flex: 1.3; }
-    .btn-secondary { background: #eef0f5; color: var(--text); flex: 0.7; }
-    .btn-ghost { background: #f2f3f7; color: var(--text); flex: 1; }
-    .btn-danger { background: var(--danger); color: #fff; flex: 1; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1.25; }
+    .btn-secondary { background: #eef0f5; color: var(--text); flex: 0.72; }
+    .btn-accent { background: #fff4e5; color: #b45309; border: 1px solid rgba(245, 158, 11, 0.35); flex: 1; }
+    .btn-ghost { background: #f2f3f7; color: var(--text); flex: 0.85; }
 
     /* 分步弹窗与过渡动画 */
     .mask {
@@ -257,7 +270,7 @@
     .mask.show { display: flex; opacity: 1; }
     .modal {
       width: 100%;
-      max-width: 372px;
+      max-width: 382px;
       background: var(--card);
       border-radius: 22px;
       padding: 22px;
@@ -289,18 +302,9 @@
       border-color: var(--primary);
       background: #fff;
     }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip {
-      border: 1px solid var(--border);
-      background: #f5f6f9;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 13px;
-    }
-    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
 
-    /* “更多”底部抽屉 + 按住/划过浮动动画 */
+    /* “更多”底部抽屉 + 手指按住/划过浮动动画 */
     .sheet-mask {
       position: fixed;
       inset: 0;
@@ -352,7 +356,7 @@
       box-shadow: 0 10px 22px rgba(239, 68, 68, 0.14);
     }
 
-    /* 居中弹窗提示（错误/提醒） */
+    /* 居中提示弹窗 */
     .alert-mask {
       position: fixed;
       inset: 0;
@@ -426,7 +430,7 @@
 
     <div class="orbit-wrap">
       <div class="orbit-ring"></div>
-      <div class="orbit-ticks"></div>
+      <div class="orbit-glow"></div>
       <button class="hero-btn" onclick="openWizard()">
         <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
           <rect x="10" y="6" width="24" height="32" rx="5" fill="#0f6fff" opacity="0.14" stroke="#0f6fff" stroke-width="2.2"/>
@@ -440,11 +444,11 @@
 
     <div class="side-doodle right">
       <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-        <circle cx="20" cy="26" r="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/>
-        <path d="M20 21V31M16.5 24.5H23.5" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M29 18L35 13L39 16L43 10" stroke="#0f6fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 16C14 12.8 18.5 11 24 11C29.5 11 34 12.8 34 16C32.2 18.2 28.5 19.5 24 19.5C19.5 19.5 15.8 18.2 14 16Z" fill="#fde68a" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M9 26C9 21.5 15.7 19.5 24 19.5C32.3 19.5 39 21.5 39 26C39 33.5 33.8 37.5 24 37.5C14.2 37.5 9 33.5 9 26Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M19.5 27.5H28.5" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span>收支趋势</span>
+      <span>聚财纳福</span>
     </div>
 
     <div class="hero-hint">待命就绪 · 点按进入分步录入</div>
@@ -484,7 +488,7 @@
   </div>
 </div>
 
-<!-- 编辑确认弹窗 -->
+<!-- 编辑确认弹窗（否 / 是 / 追加金额） -->
 <div class="mask" id="editConfirmMask">
   <div class="modal">
     <div class="step-indicator">确认修改</div>
@@ -493,6 +497,21 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeEditConfirm()">否</button>
       <button class="btn btn-primary" onclick="confirmEditStart()">是</button>
+      <button class="btn btn-accent" onclick="openAppendAmountModal()">追加金额</button>
+    </div>
+  </div>
+</div>
+
+<!-- 追加金额弹窗 -->
+<div class="mask" id="appendAmountMask">
+  <div class="modal">
+    <div class="step-indicator">追加金额</div>
+    <h2>输入要追加的数字</h2>
+    <p id="appendCurrentAmountText"></p>
+    <input id="appendAmountInput" type="number" inputmode="decimal" step="any" placeholder="仅输入数字，如：256" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAppendAmountModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmAppendAmount()">确认追加</button>
     </div>
   </div>
 </div>
@@ -620,7 +639,6 @@
       return;
     }
 
-    // 最新记录显示在最上方（倒序）
     const descRecords = [...records].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
     const ascDates = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp)).map(r => r.dateStr);
     const firstDate = ascDates[0];
@@ -667,8 +685,8 @@
     requestAnimationFrame(() => m.classList.add("show"));
   }
 
-  function closeEditConfirm() {
-    pendingEditRecord = null;
+  function closeEditConfirm(keepPending = false) {
+    if (!keepPending) pendingEditRecord = null;
     const m = document.getElementById("editConfirmMask");
     m.classList.remove("show");
     setTimeout(() => { if (!m.classList.contains("show")) m.style.display = "none"; }, 200);
@@ -677,8 +695,45 @@
   function confirmEditStart() {
     if (!pendingEditRecord) return;
     const target = pendingEditRecord;
-    closeEditConfirm();
+    closeEditConfirm(false);
     openWizard(target);
+  }
+
+  function openAppendAmountModal() {
+    if (!pendingEditRecord) return;
+    document.getElementById("appendCurrentAmountText").textContent = `当前金额：${pendingEditRecord.amount}`;
+    const inp = document.getElementById("appendAmountInput");
+    inp.value = "";
+    closeEditConfirm(true);
+    const m = document.getElementById("appendAmountMask");
+    m.style.display = "flex";
+    requestAnimationFrame(() => m.classList.add("show"));
+    setTimeout(() => inp.focus(), 100);
+  }
+
+  function closeAppendAmountModal() {
+    pendingEditRecord = null;
+    const m = document.getElementById("appendAmountMask");
+    m.classList.remove("show");
+    setTimeout(() => { if (!m.classList.contains("show")) m.style.display = "none"; }, 200);
+  }
+
+  function confirmAppendAmount() {
+    if (!pendingEditRecord) return;
+    const raw = document.getElementById("appendAmountInput").value.trim();
+    if (!/^\d+(\.\d+)?$/.test(raw)) {
+      return showAlert("请仅输入数字（如 256 或 12.5）");
+    }
+    const idx = records.findIndex(r => r.id === pendingEditRecord.id);
+    if (idx !== -1) {
+      records[idx] = {
+        ...records[idx],
+        amount: `${records[idx].amount}+${raw}`
+      };
+      saveAndAutoBackup();
+      render();
+    }
+    closeAppendAmountModal();
   }
 
   function clearAll() {
@@ -757,10 +812,7 @@
     {
       title: "1. 金额",
       render: () => `
-        <input id="wInput" type="text" inputmode="decimal" placeholder="如：117 或 211+256" value="${draft.amount || ""}" />
-        <div class="quick-chips">
-          <button type="button" class="chip" onclick="appendChar('+')">+ 号拼接</button>
-        </div>`,
+        <input id="wInput" type="text" inputmode="decimal" placeholder="如：117 或 211+256" value="${draft.amount || ""}" />`,
       save: () => {
         const v = document.getElementById("wInput").value.trim();
         if (!v) return "请输入金额";
@@ -772,8 +824,8 @@
       title: "2. 支出摘要",
       render: () => `
         <input id="wInput" type="text" placeholder="如：高铁、酒店、晚饭" value="${draft.summary || ""}" />
-        <div class="quick-chips">
-          ${SUMMARY_CHIPS.map(c => `<button type="button" class="chip" onclick="setVal('${c}')">${c}</button>`).join("")}
+        <div class="quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          ${SUMMARY_CHIPS.map(c => `<button type="button" style="border:1px solid var(--border);background:#f5f6f9;color:var(--text);border-radius:999px;padding:5px 11px;font-size:13px;" onclick="setVal('${c}')">${c}</button>`).join("")}
         </div>`,
       save: () => {
         const v = document.getElementById("wInput").value.trim();
@@ -895,11 +947,6 @@
     }, 180);
   }
 
-  function appendChar(ch) {
-    const inp = document.getElementById("wInput");
-    inp.value += ch;
-    inp.focus();
-  }
   function setVal(val) {
     document.getElementById("wInput").value = val;
   }

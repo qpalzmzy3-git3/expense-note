@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="报销记账" />
+  <title>报销待整理 · 本地记账</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --sub: #8e8e93;
+      --primary: #007aff;
+      --danger: #ff3b30;
+      --border: #e5e5ea;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(242, 242, 247, 0.9);
+      backdrop-filter: blur(12px);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    .backup-dot {
+      font-size: 12px;
+      color: #34c759;
+      background: rgba(52, 199, 89, 0.12);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    main { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+    .summary-bar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .summary-bar .val { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .summary-bar .lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .date-group { margin-bottom: 18px; }
+    .date-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sub);
+      margin: 0 4px 8px;
+    }
+    .item-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-line {
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+    .item-meta {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 6px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-right: 4px;
+      background: #eef4ff;
+      color: var(--primary);
+    }
+    .tag.inv { background: #fff4e5; color: #c96f00; }
+    .del-btn {
+      border: none;
+      background: none;
+      color: var(--danger);
+      font-size: 13px;
+      padding: 4px 6px;
+      align-self: flex-start;
+    }
+    .empty {
+      text-align: center;
+      color: var(--sub);
+      padding: 48px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--sub);
+      text-decoration: underline;
+      padding: 6px;
+      font-size: 13px;
+    }
+    .dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e9e9ef; color: var(--text); flex: 0.7; }
+
+    /* 分步弹窗 */
+    .mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .mask.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .step-indicator {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 6px;
+    }
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+    .modal input, .modal select, .modal textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+    }
+    .modal input:focus, .modal select:focus, .modal textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f5f5f7;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .modal-actions .btn { padding: 12px; font-size: 15px; }
+    .btn-ghost { background: #f2f2f7; color: var(--text); }
+    .toast {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28,28,30,0.9);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>报销待整理</h1>
+  <span class="backup-dot" id="backupStatus">本地自动备份就绪</span>
+</header>
+
+<main>
+  <div class="summary-bar">
+    <div>
+      <div class="val" id="totalAmount">¥0.00</div>
+      <div class="lbl">合计金额（支持 211+256 计算）</div>
+    </div>
+    <div style="text-align:right">
+      <div class="val" id="totalCount" style="color:var(--text)">0 笔</div>
+      <div class="lbl" id="dateRange">—</div>
+    </div>
+  </div>
+
+  <div id="listContainer"></div>
+
+  <div class="tools-row">
+    <button class="link-btn" onclick="restoreFromSnapshot()">从自动快照恢复</button>
+    <button class="link-btn" onclick="exportBackupJSON()">手动导出JSON</button>
+    <button class="link-btn" onclick="document.getElementById('importFile').click()">导入JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+    <button class="link-btn" style="color:var(--danger)" onclick="clearAll()">清空记录</button>
+  </div>
+</main>
+
+<div class="dock">
+  <button class="btn btn-secondary" onclick="exportTXT()">导出 TXT</button>
+  <button class="btn btn-primary" onclick="openWizard()">+ 记一笔</button>
+</div>
+
+<!-- 分步弹窗 -->
+<div class="mask" id="wizardMask">
+  <div class="modal">
+    <div class="step-indicator" id="stepText">步骤 1 / 5</div>
+    <h2 id="stepTitle">输入金额</h2>
+    <div id="stepBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="prevBtn" onclick="prevStep()">取消</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">下一步</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ====== 支出类型（含自定义手填） ======
+  const EXPENSE_TYPES = [
+    "办公费", "差旅费", "行车费用", "标书费",
+    "检验试验费", "材料费", "业务费", "劳保用品",
+    "生活费", "水电气", "厨房用品", "体检费",
+    "房租", "生活用品", "自定义（手填）"
+  ];
+  const INVOICE_TYPES = ["专用发票", "普通发票", "无发票"];
+  const SUMMARY_CHIPS = ["高铁", "酒店", "晚饭", "午饭", "打车", "加油", "停车"];
+
+  // ====== 存储键名（双写无感备份） ======
+  const KEY_MAIN = "reimb_records_main_v1";
+  const KEY_AUTO_BACKUP = "reimb_records_auto_backup_v1";
+
+  let records = loadRecords();
+  let currentStep = 0;
+  let draft = {};
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(KEY_MAIN);
+      if (raw) return JSON.parse(raw);
+      const bak = localStorage.getItem(KEY_AUTO_BACKUP);
+      if (bak) return JSON.parse(bak).records || [];
+    } catch (e) {}
+    return [];
+  }
+
+  // 每次点“完成”时自动无感双写备份（不弹窗）
+  function saveAndAutoBackup() {
+    const json = JSON.stringify(records);
+    localStorage.setItem(KEY_MAIN, json);
+    const snapshot = {
+      backupAt: formatDateTime(new Date()),
+      records: records
+    };
+    localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify(snapshot));
+    updateBackupBadge(snapshot.backupAt);
+  }
+
+  function updateBackupBadge(timeStr) {
+    const el = document.getElementById("backupStatus");
+    if (timeStr) {
+      el.textContent = "已自动备份 " + timeStr.slice(11, 19);
+    } else {
+      el.textContent = "本地自动备份就绪";
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = "none"; }, 1800);
+  }
+
+  // 安全计算如 "211+256" 的金额表达式
+  function calcAmount(str) {
+    const cleaned = String(str || "").replace(/[^\d.+\-*/() ]/g, "").trim();
+    if (!cleaned) return 0;
+    try {
+      const val = Function('"use strict";return (' + cleaned + ')')();
+      return isFinite(val) ? Number(val) : 0;
+    } catch (e) {
+      return parseFloat(cleaned) || 0;
+    }
+  }
+
+  function formatDateCN(date) {
+    return `${date.getMonth() + 1}月${date.getDate()}日`;
+  }
+
+  function formatDateTime(date) {
+    const p = n => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`;
+  }
+
+  function formatLine(r) {
+    const notePart = r.note && r.note.trim() ? `，${r.note.trim()}` : "";
+    return `${r.summary}${r.amount}${notePart}@${r.category}&${r.invoiceType}`;
+  }
+
+  function render() {
+    const container = document.getElementById("listContainer");
+    const totalVal = records.reduce((s, r) => s + calcAmount(r.amount), 0);
+    document.getElementById("totalAmount").textContent = "¥" + totalVal.toFixed(2);
+    document.getElementById("totalCount").textContent = records.length + " 笔";
+
+    if (records.length === 0) {
+      document.getElementById("dateRange").textContent = "—";
+      container.innerHTML = `<div class="empty">还没有支出记录<br/>点击右下角「+ 记一笔」开始按步骤录入</div>`;
+      return;
+    }
+
+    const sorted = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    const groups = new Map();
+    sorted.forEach(r => {
+      if (!groups.has(r.dateStr)) groups.set(r.dateStr, []);
+      groups.get(r.dateStr).push(r);
+    });
+
+    const dates = [...groups.keys()];
+    document.getElementById("dateRange").textContent =
+      dates.length === 1 ? dates[0] : `${dates[0]} - ${dates[dates.length - 1]}`;
+
+    let html = "";
+    groups.forEach((items, dateStr) => {
+      html += `<div class="date-group"><div class="date-title">${dateStr}</div>`;
+      items.forEach(r => {
+        const notePart = r.note && r.note.trim() ? `，${r.note.trim()}` : "";
+        html += `
+          <div class="item-card">
+            <div class="item-main">
+              <div class="item-line">${r.summary}${r.amount}${notePart}</div>
+              <div class="item-meta">
+                <span class="tag">@${r.category}</span>
+                <span class="tag inv">&amp;${r.invoiceType}</span>
+                <span>${r.timestamp.slice(11, 19)}</span>
+              </div>
+            </div>
+            <button class="del-btn" onclick="deleteRecord('${r.id}')">删除</button>
+          </div>`;
+      });
+      html += `</div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function deleteRecord(id) {
+    records = records.filter(r => r.id !== id);
+    saveAndAutoBackup();
+    render();
+  }
+
+  function clearAll() {
+    if (!records.length) return;
+    if (confirm("确定清空当前所有记录吗？（会自动留存一份本地快照，清空后可点“从自动快照恢复”）")) {
+      localStorage.setItem(KEY_AUTO_BACKUP, JSON.stringify({
+        backupAt: formatDateTime(new Date()),
+        records: records
+      }));
+      records = [];
+      localStorage.setItem(KEY_MAIN, "[]");
+      render();
+      showToast("已清空");
+    }
+  }
+
+  function restoreFromSnapshot() {
+    try {
+      const bak = localStorage.getItem(KEY_AUTO_BACKUP);
+      if (!bak) return showToast("暂无自动快照");
+      const parsed = JSON.parse(bak);
+      if (!parsed.records || !parsed.records.length) return showToast("快照为空");
+      records = parsed.records;
+      localStorage.setItem(KEY_MAIN, JSON.stringify(records));
+      render();
+      showToast(`已恢复 ${parsed.records.length} 笔`);
+    } catch (e) {
+      showToast("恢复失败");
+    }
+  }
+
+  // ====== 分步弹窗逻辑：金额 -> 支出摘要 -> 支出类型 -> 发票类型 -> 备注 ======
+  const steps = [
+    {
+      title: "1. 金额",
+      render: () => `
+        <input id="wInput" type="text" inputmode="decimal" placeholder="如：117 或 211+256" value="${draft.amount || ""}" />
+        <div class="quick-chips">
+          <button type="button" class="chip" onclick="appendChar('+')">+ 号拼接</button>
+        </div>`,
+      save: () => {
+        const v = document.getElementById("wInput").value.trim();
+        if (!v) return "请输入金额";
+        draft.amount = v;
+        return null;
+      }
+    },
+    {
+      title: "2. 支出摘要",
+      render: () => `
+        <input id="wInput" type="text" placeholder="如：高铁、酒店、晚饭" value="${draft.summary || ""}" />
+        <div class="quick-chips">
+          ${SUMMARY_CHIPS.map(c => `<button type="button" class="chip" onclick="setVal('${c}')">${c}</button>`).join("")}
+        </div>`,
+      save: () => {
+        const v = document.getElementById("wInput").value.trim();
+        if (!v) return "请输入支出摘要";
+        draft.summary = v;
+        return null;
+      }
+    },
+    {
+      title: "3. 支出类型",
+      render: () => {
+        const presetTypes = EXPENSE_TYPES.slice(0, -1);
+        const isCustom = draft.category && !presetTypes.includes(draft.category);
+        return `
+          <select id="wInput" onchange="toggleCustomType(this.value)">
+            ${EXPENSE_TYPES.map(t => {
+              const selected = (t === "自定义（手填）" && isCustom) || draft.category === t;
+              return `<option value="${t}" ${selected ? "selected" : ""}>${t}</option>`;
+            }).join("")}
+          </select>
+          <input id="customTypeInput" type="text" placeholder="请输入自定义支出类型"
+            value="${isCustom ? draft.category : ""}"
+            style="margin-top:10px; display:${isCustom ? "block" : "none"};" />`;
+      },
+      save: () => {
+        const sel = document.getElementById("wInput").value;
+        if (sel === "自定义（手填）") {
+          const customVal = document.getElementById("customTypeInput").value.trim();
+          if (!customVal) return "请输入自定义支出类型";
+          draft.category = customVal;
+        } else {
+          draft.category = sel;
+        }
+        return null;
+      }
+    },
+    {
+      title: "4. 发票类型",
+      render: () => `
+        <select id="wInput">
+          ${INVOICE_TYPES.map(t => `<option value="${t}" ${draft.invoiceType === t ? "selected" : ""}>${t}</option>`).join("")}
+        </select>`,
+      save: () => {
+        draft.invoiceType = document.getElementById("wInput").value;
+        return null;
+      }
+    },
+    {
+      title: "5. 备注（选填）",
+      render: () => `
+        <textarea id="wInput" rows="3" placeholder="如：潼南-成都 / 鼎盛国际，若尔盖项目开会">${draft.note || ""}</textarea>`,
+      save: () => {
+        draft.note = document.getElementById("wInput").value.trim();
+        return null;
+      }
+    }
+  ];
+
+  function openWizard() {
+    draft = { category: "差旅费", invoiceType: INVOICE_TYPES[1] };
+    currentStep = 0;
+    document.getElementById("wizardMask").classList.add("show");
+    renderStep();
+  }
+
+  function renderStep() {
+    const s = steps[currentStep];
+    document.getElementById("stepText").textContent = `步骤 ${currentStep + 1} / ${steps.length}`;
+    document.getElementById("stepTitle").textContent = s.title;
+    document.getElementById("stepBody").innerHTML = s.render();
+    document.getElementById("prevBtn").textContent = currentStep === 0 ? "取消" : "上一步";
+    document.getElementById("nextBtn").textContent = currentStep === steps.length - 1 ? "完成" : "下一步";
+    setTimeout(() => {
+      const inp = document.getElementById("wInput");
+      if (inp && inp.tagName !== "SELECT") inp.focus();
+    }, 80);
+  }
+
+  function appendChar(ch) {
+    const inp = document.getElementById("wInput");
+    inp.value += ch;
+    inp.focus();
+  }
+
+  function setVal(val) {
+    document.getElementById("wInput").value = val;
+  }
+
+  function toggleCustomType(val) {
+    const customInp = document.getElementById("customTypeInput");
+    if (!customInp) return;
+    if (val === "自定义（手填）") {
+      customInp.style.display = "block";
+      setTimeout(() => customInp.focus(), 50);
+    } else {
+      customInp.style.display = "none";
+    }
+  }
+
+  function prevStep() {
+    if (currentStep === 0) {
+      document.getElementById("wizardMask").classList.remove("show");
+    } else {
+      currentStep--;
+      renderStep();
+    }
+  }
+
+  function nextStep() {
+    const err = steps[currentStep].save();
+    if (err) return showToast(err);
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderStep();
+    } else {
+      const now = new Date();
+      records.push({
+        id: String(now.getTime()),
+        timestamp: formatDateTime(now),
+        dateStr: formatDateCN(now),
+        amount: draft.amount,
+        summary: draft.summary,
+        category: draft.category,
+        invoiceType: draft.invoiceType,
+        note: draft.note
+      });
+      saveAndAutoBackup();
+      document.getElementById("wizardMask").classList.remove("show");
+      render();
+    }
+  }
+
+  // ====== 导出 TXT（仅保留日期，按模板样式拼接） ======
+  function exportTXT() {
+    if (!records.length) return showToast("暂无可导出的记录");
+    const sorted = [...records].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    const groups = new Map();
+    sorted.forEach(r => {
+      if (!groups.has(r.dateStr)) groups.set(r.dateStr, []);
+      groups.get(r.dateStr).push(r);
+    });
+
+    const dates = [...groups.keys()];
+    const blocks = [];
+    groups.forEach((items, dateStr) => {
+      const lines = [dateStr, ...items.map(formatLine)];
+      blocks.push(lines.join("\n"));
+    });
+
+    const content = blocks.join("\n\n");
+    const rangeName = dates.length === 1 ? dates[0] : `${dates[0]}-${dates[dates.length - 1]}`;
+    const filename = `${rangeName}报销待整理.txt`;
+
+    downloadText(content, filename, "text/plain;charset=utf-8");
+  }
+
+  function exportBackupJSON() {
+    if (!records.length) return showToast("暂无数据");
+    const content = JSON.stringify({ backupAt: formatDateTime(new Date()), records }, null, 2);
+    downloadText(content, "报销记账备份.json", "application/json;charset=utf-8");
+  }
+
+  function importBackupJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        const list = Array.isArray(data) ? data : (data.records || []);
+        if (!Array.isArray(list)) throw new Error();
+        records = list;
+        saveAndAutoBackup();
+        render();
+        showToast(`已导入 ${list.length} 笔`);
+      } catch (err) {
+        showToast("JSON 格式不正确");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  function downloadText(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const file = new File([blob], filename, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: filename }).catch(() => {});
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  try {
+    const bak = JSON.parse(localStorage.getItem(KEY_AUTO_BACKUP) || "null");
+    if (bak && bak.backupAt) updateBackupBadge(bak.backupAt);
+  } catch (e) {}
+
+  render();
+</script>
+</body>
+</html>

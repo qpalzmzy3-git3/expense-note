@@ -1,4 +1,4 @@
-const CACHE_NAME = "reimb-pwa-v2";
+const CACHE_NAME = "reimb-pwa-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", event => {
@@ -23,6 +23,18 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+function refreshCache(request, cacheKey) {
+  return fetch(request)
+    .then(res => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, copy));
+      }
+      return res;
+    })
+    .catch(() => null);
+}
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
@@ -30,33 +42,26 @@ self.addEventListener("fetch", event => {
 
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request)
-        .then(res => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
-          }
-          return res;
-        })
-        .catch(() =>
-          caches.match(event.request).then(c => c || caches.match("./index.html"))
-        )
+      caches.match("./index.html").then(cached => {
+        const networkUpdate = refreshCache(event.request, "./index.html");
+        if (cached) {
+          event.waitUntil(networkUpdate);
+          return cached;
+        }
+        return networkUpdate.then(res => res || caches.match("/"));
+      })
     );
     return;
   }
 
   event.respondWith(
     caches.match(event.request).then(cached => {
-      const networkFetch = fetch(event.request)
-        .then(res => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
+      const networkUpdate = refreshCache(event.request, event.request);
+      if (cached) {
+        event.waitUntil(networkUpdate);
+        return cached;
+      }
+      return networkUpdate;
     })
   );
 });
